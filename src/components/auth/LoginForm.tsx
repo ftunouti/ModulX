@@ -95,6 +95,10 @@ export function LoginForm() {
       <Button type="submit" fullWidth loading={isLoading} size="lg">
         Entrar
       </Button>
+
+      <div className="text-center text-xs text-gray-400 mt-4">
+        <p>Modo Demo: Use qualquer e-mail e senha com 6+ caracteres</p>
+      </div>
     </form>
   );
 }

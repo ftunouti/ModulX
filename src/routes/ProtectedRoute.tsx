@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { Loader2, Building2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 export function ProtectedRoute() {
@@ -32,11 +32,11 @@ export function ProtectedRoute() {
   }
 
   if (!user) {
-    return null; // Will redirect
+    return null;
   }
 
   if (!company) {
-    return null; // Will redirect
+    return null;
   }
 
   return <Outlet />;

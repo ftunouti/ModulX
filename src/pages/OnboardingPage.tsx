@@ -26,7 +26,7 @@ const steps = [
 ];
 
 export default function OnboardingPage() {
-  const { user, signOut } = useAuth();
+  const { user, updateCompany } = useAuth();
   const { createCompany, uploadLogo, loading: companyLoading } = useCompany();
   const [currentStep, setCurrentStep] = useState(1);
   const [completed, setCompleted] = useState(false);

@@ -150,6 +150,10 @@ export function RegisterForm() {
       <Button type="submit" fullWidth loading={isLoading} size="lg">
         Criar conta gratuita
       </Button>
+
+      <div className="text-center text-xs text-gray-400 mt-4">
+        <p>Modo Demo: Qualquer dado válido criará uma conta de demonstração</p>
+      </div>
     </form>
   );
 }

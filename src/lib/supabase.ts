@@ -1,24 +1,22 @@
-import { createClient } from '@supabase/supabase-js';
-import type { Database } from './database.types';
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    'As variáveis de ambiente VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY são obrigatórias. Verifique seu arquivo .env'
-  );
-}
-
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
+// Mock Supabase client for MVP preview
+export const supabase = {
   auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
+    getSession: async () => ({ data: { session: null }, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+    signInWithPassword: async () => ({ data: null, error: { message: 'Supabase disabled for MVP' } }),
+    signUp: async () => ({ data: null, error: { message: 'Supabase disabled for MVP' } }),
+    signOut: async () => ({ error: null }),
   },
-});
-
-export type { Database };
-
-export const getSupabaseUrl = () => supabaseUrl;
-export const getSupabaseAnonKey = () => supabaseAnonKey;
+  from: () => ({
+    select: () => ({ single: () => Promise.resolve({ data: null, error: { message: 'Supabase disabled' } }) }),
+    insert: () => ({ select: () => ({ single: () => Promise.resolve({ data: null, error: { message: 'Supabase disabled' } }) }) }),
+    update: () => ({ eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: null, error: { message: 'Supabase disabled' } }) }) }) }),
+  }),
+  storage: {
+    from: () => ({
+      upload: () => Promise.resolve({ error: { message: 'Supabase disabled' } }),
+      remove: () => Promise.resolve({ error: null }),
+      getPublicUrl: () => ({ data: { publicUrl: '' } }),
+    }),
+  },
+};

@@ -1,8 +1,46 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
 import type { Company, UserProfile } from '@/types/database';
 import type { AuthState, SupabaseUser } from '@/types/auth';
 import { toast } from 'sonner';
+
+// Mock data for MVP
+const MOCK_USER: SupabaseUser = {
+  id: 'mock-user-1',
+  email: 'demo@modulx.com',
+  user_metadata: { name: 'Usuário Demo' },
+};
+
+const MOCK_PROFILE: UserProfile = {
+  id: 'mock-profile-1',
+  user_id: 'mock-user-1',
+  company_id: 'mock-company-1',
+  name: 'Usuário Demo',
+  role: 'admin',
+  active: true,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
+
+const MOCK_COMPANY: Company = {
+  id: 'mock-company-1',
+  name: 'ModulX Demo',
+  cnpj: '12.345.678/0001-90',
+  logo_url: null,
+  phone: '(11) 99999-9999',
+  email: 'contato@modulxdemo.com.br',
+  address: 'Rua das Flores, 123',
+  city: 'São Paulo',
+  state: 'SP',
+  tax_regime: 'simples',
+  default_tax: 6,
+  default_margin: 20,
+  plan: 'trial',
+  active: true,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
+
+const STORAGE_KEY = 'modulx_mvp_auth';
 
 export function useAuth() {
   const [state, setState] = useState<AuthState>({
@@ -13,85 +51,22 @@ export function useAuth() {
     initialized: false,
   });
 
-  const fetchUserProfile = useCallback(async (userId: string) => {
-    try {
-      const { data: profile, error } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .eq('user_id', userId)
-        .eq('active', true)
-        .single();
-
-      if (error) throw error;
-      return profile as UserProfile;
-    } catch (error) {
-      console.error('Erro ao buscar perfil do usuário:', error);
-      return null;
-    }
-  }, []);
-
-  const fetchCompany = useCallback(async (companyId: string) => {
-    try {
-      const { data: company, error } = await supabase
-        .from('companies')
-        .select('*')
-        .eq('id', companyId)
-        .eq('active', true)
-        .single();
-
-      if (error) throw error;
-      return company as Company;
-    } catch (error) {
-      console.error('Erro ao buscar empresa:', error);
-      return null;
-    }
-  }, []);
-
-  const loadUserData = useCallback(async (user: SupabaseUser) => {
-    const profile = await fetchUserProfile(user.id);
-    if (!profile) {
-      setState({
-        user,
-        userProfile: null,
-        company: null,
-        loading: false,
-        initialized: true,
-      });
-      return;
-    }
-
-    const company = await fetchCompany(profile.company_id);
-    setState({
-      user,
-      userProfile: profile,
-      company,
-      loading: false,
-      initialized: true,
-    });
-  }, [fetchUserProfile, fetchCompany]);
-
   useEffect(() => {
-    let mounted = true;
-
-    const initAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (session?.user && mounted) {
-        await loadUserData(session.user as SupabaseUser);
-      } else if (mounted) {
-        setState(prev => ({ ...prev, loading: false, initialized: true }));
-      }
-    };
-
-    initAuth();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (!mounted) return;
-
-        if (event === 'SIGNED_IN' && session?.user) {
-          await loadUserData(session.user as SupabaseUser);
-        } else if (event === 'SIGNED_OUT') {
+    // Simulate loading
+    const timer = setTimeout(() => {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          setState({
+            user: parsed.user || MOCK_USER,
+            userProfile: parsed.profile || MOCK_PROFILE,
+            company: parsed.company || MOCK_COMPANY,
+            loading: false,
+            initialized: true,
+          });
+        } catch {
+          // If parse fails, start fresh
           setState({
             user: null,
             userProfile: null,
@@ -99,64 +74,108 @@ export function useAuth() {
             loading: false,
             initialized: true,
           });
-        } else if (event === 'TOKEN_REFRESHED' && session?.user) {
-          await loadUserData(session.user as SupabaseUser);
         }
+      } else {
+        setState({
+          user: null,
+          userProfile: null,
+          company: null,
+          loading: false,
+          initialized: true,
+        });
       }
-    );
+    }, 500);
 
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, [loadUserData]);
+    return () => clearTimeout(timer);
+  }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
     setState(prev => ({ ...prev, loading: true }));
     
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 800));
     
-    if (error) {
-      setState(prev => ({ ...prev, loading: false }));
-      const message = error.message.includes('Invalid login credentials')
-        ? 'E-mail ou senha incorretos'
-        : 'Erro ao fazer login. Tente novamente.';
-      toast.error(message);
-      throw error;
+    // Accept any email/password for MVP
+    if (email && password.length >= 6) {
+      const authData = {
+        user: { ...MOCK_USER, email },
+        profile: { ...MOCK_PROFILE, name: email.split('@')[0] },
+        company: MOCK_COMPANY,
+      };
+      
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(authData));
+      
+      setState({
+        user: authData.user,
+        userProfile: authData.profile,
+        company: authData.company,
+        loading: false,
+        initialized: true,
+      });
+      
+      toast.success('Login realizado com sucesso!');
+      return { data: { user: authData.user } };
     }
     
-    return data;
+    setState(prev => ({ ...prev, loading: false }));
+    const error = { message: 'E-mail ou senha incorretos' };
+    toast.error(error.message);
+    throw error;
   }, []);
 
   const signUp = useCallback(async (email: string, password: string, name: string) => {
     setState(prev => ({ ...prev, loading: true }));
     
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { name } },
-    });
+    await new Promise(resolve => setTimeout(resolve, 800));
     
-    if (error) {
-      setState(prev => ({ ...prev, loading: false }));
-      const message = error.message.includes('User already registered')
-        ? 'Este e-mail já está cadastrado'
-        : 'Erro ao criar conta. Tente novamente.';
-      toast.error(message);
-      throw error;
+    if (email && password.length >= 8 && name.length >= 3) {
+      const authData = {
+        user: { ...MOCK_USER, email, user_metadata: { name } },
+        profile: { ...MOCK_PROFILE, name },
+        company: null, // Will go to onboarding
+      };
+      
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(authData));
+      
+      setState({
+        user: authData.user,
+        userProfile: authData.profile,
+        company: null,
+        loading: false,
+        initialized: true,
+      });
+      
+      toast.success('Conta criada! Complete seu cadastro.');
+      return { data: { user: authData.user } };
     }
     
-    return data;
+    setState(prev => ({ ...prev, loading: false }));
+    const error = { message: 'Dados inválidos. Verifique os campos.' };
+    toast.error(error.message);
+    throw error;
   }, []);
 
   const signOut = useCallback(async () => {
     setState(prev => ({ ...prev, loading: true }));
-    const { error } = await supabase.auth.signOut();
-    
-    if (error) {
-      setState(prev => ({ ...prev, loading: false }));
-      toast.error('Erro ao sair. Tente novamente.');
-      throw error;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    localStorage.removeItem(STORAGE_KEY);
+    setState({
+      user: null,
+      userProfile: null,
+      company: null,
+      loading: false,
+      initialized: true,
+    });
+    toast.success('Você saiu do sistema.');
+  }, []);
+
+  const updateCompany = useCallback(async (company: Company) => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      parsed.company = company;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      setState(prev => ({ ...prev, company }));
     }
   }, []);
 
@@ -165,6 +184,7 @@ export function useAuth() {
     signIn,
     signUp,
     signOut,
+    updateCompany,
     isAuthenticated: !!state.user,
     hasCompany: !!state.company,
     isAdmin: state.userProfile?.role === 'admin',
