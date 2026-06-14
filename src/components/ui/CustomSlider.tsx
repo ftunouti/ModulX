@@ -3,7 +3,7 @@
 import { forwardRef, InputHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-export interface SliderProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface SliderProps {
   label?: string;
   value: number[];
   onValueChange: (value: number[]) => void;
@@ -11,6 +11,7 @@ export interface SliderProps extends InputHTMLAttributes<HTMLInputElement> {
   max?: number;
   step?: number;
   className?: string;
+  disabled?: boolean;
 }
 
 const Slider = forwardRef<HTMLInputElement, SliderProps>(
@@ -24,7 +25,6 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
       step = 1,
       className,
       disabled,
-      ...props
     },
     ref
   ) => {
@@ -50,7 +50,6 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
               onChange={(e) => onValueChange([Number(e.target.value)])}
               className="absolute inset-0 w-full h-full appearance-none bg-transparent cursor-pointer focus:outline-none"
               disabled={disabled}
-              {...props}
             />
           </div>
         </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Slider } from '@/components/ui/slider';
+import { Slider } from '@/components/ui';
 import { Select } from '@/components/ui';
 import { Input } from '@/components/ui';
 import { Info, AlertCircle } from 'lucide-react';

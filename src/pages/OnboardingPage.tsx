@@ -91,7 +91,6 @@ export default function OnboardingPage() {
 
     setSubmitting(true);
     try {
-      // Create company
       const company = await createCompany({
         user_id: user.id,
         name: data.companyName,
@@ -106,7 +105,6 @@ export default function OnboardingPage() {
         default_margin: data.defaultMargin,
       });
 
-      // Upload logo if provided
       if (logoFile) {
         await uploadLogo(company.id, logoFile);
       }
@@ -121,7 +119,6 @@ export default function OnboardingPage() {
   };
 
   const handleComplete = () => {
-    // Redirect to dashboard - handled by auth state change
     window.location.href = '/dashboard';
   };
 
@@ -142,11 +139,11 @@ export default function OnboardingPage() {
 
   const isLastStep = currentStep === 4;
   const isFirstStep = currentStep === 1;
+  const currentStepIcon = steps[currentStep - 1].icon;
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-2xl animate-in">
-        {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div className="w-10 h-10 bg-primary-700 rounded-xl flex items-center justify-center">
             <Building2 className="w-6 h-6 text-white" />
@@ -157,7 +154,6 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        {/* Progress Bar */}
         <ProgressBar
           totalSteps={4}
           currentStep={currentStep}
@@ -165,14 +161,12 @@ export default function OnboardingPage() {
           className="mb-8"
         />
 
-        {/* Card */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="p-6 sm:p-8">
-            {/* Step Title */}
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 bg-primary-100 rounded-xl flex items-center justify-center">
-                  <steps[currentStep - 1].icon className="w-5 h-5 text-primary-600" />
+                  <currentStepIcon className="w-5 h-5 text-primary-600" />
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-gray-900">{steps[currentStep - 1].title}</h2>
@@ -181,7 +175,6 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            {/* Step Content */}
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
               {currentStep === 1 && (
                 <Step1CompanyData register={register} errors={errors} watch={watch} setValue={setValue} />
@@ -203,7 +196,6 @@ export default function OnboardingPage() {
                 />
               )}
 
-              {/* Navigation Buttons */}
               <div className="flex justify-between mt-8 pt-6 border-t border-gray-100">
                 <Button
                   type="button"
@@ -232,7 +224,7 @@ export default function OnboardingPage() {
                     rightIcon={<ChevronRight className="w-4 h-4" />}
                     disabled={
                       (currentStep === 2 && watchedModalities.length === 0) ||
-                      (currentStep === 1 && (errors.companyName || errors.email || errors.city || errors.state))
+                      (currentStep === 1 && !!(errors.companyName || errors.email || errors.city || errors.state))
                     }
                   >
                     Continuar

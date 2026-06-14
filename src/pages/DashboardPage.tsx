@@ -30,7 +30,7 @@ export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   if (!user || !company) {
-    return null; // ProtectedRoute will handle redirect
+    return null;
   }
 
   return (
@@ -41,7 +41,6 @@ export default function DashboardPage() {
       onSignOut={signOut}
     >
       <div className="space-y-8 animate-in">
-        {/* Welcome Banner */}
         <div className="bg-gradient-to-r from-primary-700 to-primary-800 rounded-2xl p-6 sm:p-8 text-white">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -64,7 +63,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Stats Cards */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {stats.map((stat) => (
             <Card key={stat.name} className="p-6">
@@ -82,7 +80,6 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        {/* Quick Actions */}
         <Card className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-semibold text-gray-900">Próximos passos</h2>
@@ -92,7 +89,6 @@ export default function DashboardPage() {
             <Card 
               hover 
               className="p-5 text-center cursor-not-allowed opacity-70"
-              onClick={() => {}}
             >
               <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mx-auto mb-3">
                 <Users className="w-6 h-6 text-gray-400" />
@@ -123,7 +119,6 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        {/* Company Info Card */}
         <Card className="p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Informações da empresa</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
