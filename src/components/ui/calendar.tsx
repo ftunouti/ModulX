@@ -2,25 +2,20 @@
 
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { DayPicker, type DayPickerProps } from "react-day-picker";
+import { DayPicker } from "react-day-picker";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
+
+import "react-day-picker/style.css";
 
 function Calendar({ className, ...props }: React.ComponentProps<typeof DayPicker>) {
   return (
     <DayPicker
-      className={cn(
-        "p-3",
-        className
-      )}
+      className={cn("p-3", className)}
       mode="single"
       modifiers={{
-        selected: {
-          style: "bg-primary-700 text-white rounded-md",
-        },
-        disabled: {
-          style: "text-muted-foreground opacity-50",
-        },
+        selected: (date) => date !== undefined,
+        disabled: (date) => date !== undefined,
       }}
       {...props}
     />
@@ -68,9 +63,9 @@ function CalendarNext({ className, ...props }: React.ComponentProps<typeof Butto
 }
 CalendarNext.displayName = "CalendarNext";
 
-function CalendarDay({ className, ...props }: React.ComponentProps<typeof DayPicker.Day>) {
+function CalendarDay({ className, ...props }: React.ComponentProps<"button">) {
   return (
-    <DayPicker.Day
+    <button
       className={cn(
         "p-3 text-sm aria-selected:bg-primary-700 aria-selected:text-white rounded-md first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none",
         className

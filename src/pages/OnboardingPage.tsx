@@ -139,7 +139,7 @@ export default function OnboardingPage() {
 
   const isLastStep = currentStep === 4;
   const isFirstStep = currentStep === 1;
-  const currentStepIcon = steps[currentStep - 1].icon;
+  const CurrentStepIcon = steps[currentStep - 1].icon;
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -166,7 +166,7 @@ export default function OnboardingPage() {
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 bg-primary-100 rounded-xl flex items-center justify-center">
-                  <currentStepIcon className="w-5 h-5 text-primary-600" />
+                  <CurrentStepIcon className="w-5 h-5 text-primary-600" />
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-gray-900">{steps[currentStep - 1].title}</h2>

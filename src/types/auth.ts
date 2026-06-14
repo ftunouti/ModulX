@@ -1,8 +1,18 @@
-import type { User } from '@supabase/supabase-js';
 import { Company, UserProfile } from './database';
 
+// Use a generic User type since we can't import from @supabase/supabase-js
+export interface SupabaseUser {
+  id: string;
+  email?: string | null;
+  user_metadata?: {
+    name?: string;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+}
+
 export interface AuthState {
-  user: User | null;
+  user: SupabaseUser | null;
   userProfile: UserProfile | null;
   company: Company | null;
   loading: boolean;

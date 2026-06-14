@@ -7,7 +7,7 @@ import { Button } from "@/components/ui";
 
 const Carousel = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
+  React.HTMLAttributes<HTMLDivElement> & { orientation?: "horizontal" | "vertical" }
 >(({ className, orientation = "horizontal", ...props }, ref) => (
   <div
     ref={ref}
@@ -76,7 +76,7 @@ const CarouselNext = React.forwardRef<
     className={cn("absolute h-8 w-8 rounded-full", className)}
     {...props}
   >
-    <ChevronRight className="h-4 w-4" />
+    <ChevronRight className="h-4 h-4" />
     <span className="sr-only">Next slide</span>
   </Button>
 ));

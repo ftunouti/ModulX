@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type { Company, UserProfile } from '@/types/database';
-import type { AuthState } from '@/types/auth';
+import type { AuthState, SupabaseUser } from '@/types/auth';
 import { toast } from 'sonner';
 
 export function useAuth() {
@@ -48,7 +47,7 @@ export function useAuth() {
     }
   }, []);
 
-  const loadUserData = useCallback(async (user: User) => {
+  const loadUserData = useCallback(async (user: SupabaseUser) => {
     const profile = await fetchUserProfile(user.id);
     if (!profile) {
       setState({
@@ -78,7 +77,7 @@ export function useAuth() {
       const { data: { session } } = await supabase.auth.getSession();
       
       if (session?.user && mounted) {
-        await loadUserData(session.user);
+        await loadUserData(session.user as SupabaseUser);
       } else if (mounted) {
         setState(prev => ({ ...prev, loading: false, initialized: true }));
       }
@@ -91,7 +90,7 @@ export function useAuth() {
         if (!mounted) return;
 
         if (event === 'SIGNED_IN' && session?.user) {
-          await loadUserData(session.user);
+          await loadUserData(session.user as SupabaseUser);
         } else if (event === 'SIGNED_OUT') {
           setState({
             user: null,
@@ -101,7 +100,7 @@ export function useAuth() {
             initialized: true,
           });
         } else if (event === 'TOKEN_REFRESHED' && session?.user) {
-          await loadUserData(session.user);
+          await loadUserData(session.user as SupabaseUser);
         }
       }
     );
